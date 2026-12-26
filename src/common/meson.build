@@ -18,9 +18,11 @@ common_sources = [
   'plugin-timer.c',
   'proto-irc.c',
   'scram.c',
+  'sdcc.c',
   'server.c',
   'servlist.c',
   'sts.c',
+  'sxdcc.c',
 	'text.c',
   'tree.c',
   'url.c',
@@ -227,6 +229,37 @@ hexcolor_tests = executable('hexcolor_tests',
 )
 
 test('Hex Color Tests', hexcolor_tests,
+  protocol: 'tap',
+  timeout: 120,
+)
+
+# SXDCC/SDCC protocol-core tests. These compile only the self-contained
+# modules (not the full library) so they run without the GTK stack.
+sxdcc_tests = executable('sxdcc_tests',
+  [
+    'tests/test-sxdcc.c',
+    'sxdcc.c',
+  ],
+  include_directories: [config_h_include, include_directories('.')],
+  dependencies: [libgio_dep] + (libssl_dep.found() ? [libssl_dep] : []),
+)
+
+test('SXDCC Tests', sxdcc_tests,
+  protocol: 'tap',
+  timeout: 120,
+)
+
+sdcc_tests = executable('sdcc_tests',
+  [
+    'tests/test-sdcc.c',
+    'sdcc.c',
+    'sxdcc.c',
+  ],
+  include_directories: [config_h_include, include_directories('.')],
+  dependencies: [libgio_dep] + (libssl_dep.found() ? [libssl_dep] : []),
+)
+
+test('SDCC Tests', sdcc_tests,
   protocol: 'tap',
   timeout: 120,
 )
